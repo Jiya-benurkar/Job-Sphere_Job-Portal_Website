@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Companies — JobSphere</title>
+  <meta name="description" content="Browse top companies hiring on JobSphere. Find workplaces that match your culture, values, and career goals." />
+  <link rel="stylesheet" href="styles.css?v=2" />
+  <style>
+    .companies-search {
+      display: flex; gap: 12px; flex-wrap: wrap;
+    }
+    .industry-btn {
+      padding: 8px 18px; border-radius: var(--radius-full);
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      font-size: 0.82rem; font-weight: 500; color: var(--text-secondary);
+      cursor: pointer; transition: var(--transition);
+    }
+    .industry-btn:hover, .industry-btn.active {
+      background: rgba(99,102,241,0.15); border-color: rgba(99,102,241,0.4); color: var(--primary-light);
+    }
+    .company-full-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 28px;
+      transition: var(--transition); cursor: pointer;
+    }
+    .company-full-card:hover { border-color: var(--border-strong); transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .company-cover {
+      height: 90px; border-radius: var(--radius-md); margin-bottom: 16px;
+      position: relative; overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div id="navbar-placeholder"></div>
+
+  <div class="page-header">
+    <div class="container" style="position:relative;z-index:1">
+      <div class="section-label" style="margin-bottom:12px">Top Employers</div>
+      <h1>Browse <span class="text-gradient">Companies</span></h1>
+      <p style="margin-top:12px;max-width:480px">Explore culture, benefits, and open roles at the world's best companies</p>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div style="background:var(--bg-surface);border-bottom:1px solid var(--border);padding:24px 0">
+    <div class="container">
+      <div style="display:flex;gap:12px;margin-bottom:16px">
+        <div class="search-bar" style="flex:1">
+          <span>🔍</span>
+          <input type="text" id="companySearch" placeholder="Search companies..." oninput="applyFilters()" />
+        </div>
+        <select class="form-select" style="width:200px" id="sizeFilter" onchange="applyFilters()">
+          <option value="">Any Size</option>
+          <option>1-50</option>
+          <option>50-200</option>
+          <option>500-1000</option>
+          <option>1000-5000</option>
+          <option>5000+</option>
+        </select>
+      </div>
+      <div class="companies-search" id="industry-filters">
+        <button class="industry-btn active" onclick="setIndustry(this, '')">All</button>
+        <button class="industry-btn" onclick="setIndustry(this, 'Fintech')">Fintech</button>
+        <button class="industry-btn" onclick="setIndustry(this, 'SaaS')">SaaS</button>
+        <button class="industry-btn" onclick="setIndustry(this, 'AI')">AI</button>
+        <button class="industry-btn" onclick="setIndustry(this, 'Infrastructure')">Infrastructure</button>
+        <button class="industry-btn" onclick="setIndustry(this, 'Music Tech')">Music Tech</button>
+        <button class="industry-btn" onclick="setIndustry(this, 'Travel')">Travel</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <!-- Stats -->
+      <div class="grid grid-4 mb-32" data-animate>
+        <div class="card text-center">
+          <div class="stat-number">12K+</div>
+          <p style="font-size:0.85rem;margin-top:4px">Companies</p>
+        </div>
+        <div class="card text-center">
+          <div class="stat-number">48K+</div>
+          <p style="font-size:0.85rem;margin-top:4px">Open Roles</p>
+        </div>
+        <div class="card text-center">
+          <div class="stat-number">4.7</div>
+          <p style="font-size:0.85rem;margin-top:4px">Avg. Rating</p>
+        </div>
+        <div class="card text-center">
+          <div class="stat-number">94%</div>
+          <p style="font-size:0.85rem;margin-top:4px">Response Rate</p>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+        <h3 id="companies-count" style="color:var(--text-secondary);font-size:0.9rem;font-weight:400">Showing 6 companies</h3>
+        <select class="form-select" style="width:180px" onchange="applyFilters()">
+          <option>Best Rated</option>
+          <option>Most Jobs</option>
+          <option>Newest</option>
+        </select>
+      </div>
+
+      <div class="grid grid-3" id="companies-list" data-animate></div>
+    </div>
+  </section>
+
+  <!-- Featured Employer Banner -->
+  <section style="background:var(--bg-surface);border-top:1px solid var(--border);padding:60px 0" data-animate>
+    <div class="container">
+      <div style="background:linear-gradient(135deg,rgba(99,102,241,0.15) 0%,rgba(6,182,212,0.1) 100%);border:1px solid rgba(99,102,241,0.25);border-radius:var(--radius-xl);padding:48px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap">
+        <div>
+          <span class="badge badge-accent mb-12">🌟 For Employers</span>
+          <h2 style="font-size:1.6rem;margin-bottom:12px;color:var(--text-primary)">Reach Top Talent Faster</h2>
+          <p style="max-width:400px;font-size:0.95rem">Post jobs, build your employer brand, and connect with 2.4M+ active job seekers on JobSphere.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+          <div style="display:flex;gap:8px;align-items:center;font-size:0.875rem;color:var(--text-secondary)">✅ Post unlimited jobs</div>
+          <div style="display:flex;gap:8px;align-items:center;font-size:0.875rem;color:var(--text-secondary)">✅ Advanced candidate filtering</div>
+          <div style="display:flex;gap:8px;align-items:center;font-size:0.875rem;color:var(--text-secondary)">✅ Analytics dashboard</div>
+          <a href="post-job.html" class="btn btn-primary btn-lg mt-8">Get Started Free →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="components.js"></script>
+  <script>
+    document.getElementById('navbar-placeholder').innerHTML = renderNavbar('Companies');
+    document.getElementById('footer-placeholder').innerHTML = renderFooter();
+
+    let selectedIndustry = '';
+
+    function setIndustry(btn, industry) {
+      document.querySelectorAll('.industry-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedIndustry = industry;
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('companySearch').value.toLowerCase();
+      const size = document.getElementById('sizeFilter').value;
+      let results = COMPANIES_DATA.filter(c => {
+        const matchQ = !q || c.name.toLowerCase().includes(q) || c.industry.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q);
+        const matchI = !selectedIndustry || c.industry === selectedIndustry;
+        const matchSize = !size || c.size === size;
+        return matchQ && matchI && matchSize;
+      });
+      renderCompanies(results);
+    }
+
+    function renderCompanies(companies) {
+      document.getElementById('companies-count').textContent = `Showing ${companies.length} compan${companies.length === 1 ? 'y' : 'ies'}`;
+      const el = document.getElementById('companies-list');
+      if (!companies.length) {
+        el.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px"><div style="font-size:3rem;margin-bottom:16px">🏢</div><h3>No companies found</h3></div>`;
+        return;
+      }
+      el.innerHTML = companies.map(c => `
+        <div class="company-full-card" onclick="window.location='companies.html'">
+          <div class="company-cover" style="background:linear-gradient(135deg,${c.logoLight.replace('0.15','0.3')} 0%,${c.logoLight} 100%);display:flex;align-items:center;justify-content:center">
+            <div style="font-size:3rem;font-weight:800;color:${c.logoColor};opacity:0.8">${c.logo}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+            <div class="company-logo" style="background:${c.logoLight};color:${c.logoColor};border-color:${c.logoColor}30;width:48px;height:48px;font-size:1.3rem;flex-shrink:0">${c.logo}</div>
+            <div>
+              <div style="font-weight:700;color:var(--text-primary)">${c.name}</div>
+              <div style="font-size:0.78rem;color:var(--text-muted)">${c.industry} · ${c.location}</div>
+            </div>
+          </div>
+          <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.6;margin-bottom:16px">${c.desc}</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            <span class="badge badge-neutral">👥 ${c.size}</span>
+            <span class="badge badge-neutral">⭐ ${c.rating}</span>
+          </div>
+          <div class="separator"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span class="badge badge-primary">${c.openJobs} open roles</span>
+            <span style="font-size:0.78rem;color:var(--primary-light)">View Jobs →</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    applyFilters();
+  </script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Job Details — JobSphere</title>
+  <link rel="stylesheet" href="styles.css?v=2" />
+  <style>
+    .detail-layout { display: grid; grid-template-columns: 1fr 340px; gap: 28px; align-items: start; }
+    .detail-header {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; margin-bottom: 20px;
+    }
+    .detail-section { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; margin-bottom: 20px; }
+    .detail-section h3 { margin-bottom: 16px; color: var(--text-primary); font-size: 1.05rem; }
+    .req-list { display: flex; flex-direction: column; gap: 10px; }
+    .req-item { display: flex; gap: 12px; align-items: flex-start; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; }
+    .req-item::before { content: '✓'; color: var(--success); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+    .benefit-item { display: flex; gap: 12px; align-items: center; font-size: 0.9rem; color: var(--text-secondary); }
+    .benefit-item::before { content: '⭐'; flex-shrink: 0; }
+    .apply-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; position: sticky; top: 92px; }
+    .company-info-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; margin-top: 16px; }
+    .similar-job { padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .similar-job:last-child { border-bottom: 0; }
+    @media (max-width: 840px) { .detail-layout { grid-template-columns: 1fr; } .apply-card { position: static; } }
+  </style>
+</head>
+<body>
+  <div id="navbar-placeholder"></div>
+
+  <div class="page-header">
+    <div class="container" style="position:relative;z-index:1">
+      <a href="jobs.html" style="font-size:0.85rem;color:var(--primary-light);display:inline-flex;align-items:center;gap:6px;margin-bottom:16px">← Back to Jobs</a>
+      <div id="job-title-header"></div>
+    </div>
+  </div>
+
+  <section class="section-sm">
+    <div class="container">
+      <div class="detail-layout">
+        <main>
+          <div class="detail-header" id="job-header"></div>
+          <div class="detail-section">
+            <h3>About This Role</h3>
+            <p id="job-desc" style="line-height:1.8;font-size:0.95rem;color:var(--text-secondary)"></p>
+          </div>
+          <div class="detail-section">
+            <h3>Requirements</h3>
+            <div class="req-list" id="job-reqs"></div>
+          </div>
+          <div class="detail-section">
+            <h3>What We Offer</h3>
+            <div style="display:flex;flex-direction:column;gap:10px" id="job-benefits"></div>
+          </div>
+          <div class="detail-section">
+            <h3>Skills & Technologies</h3>
+            <div id="job-tags" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
+          </div>
+        </main>
+
+        <aside>
+          <div class="apply-card">
+            <div id="apply-salary" style="font-size:1.5rem;font-weight:700;color:var(--text-primary);margin-bottom:4px"></div>
+            <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:20px">Estimated annual salary</p>
+            <button class="btn btn-primary w-full" style="justify-content:center" onclick="applyJob()">
+              🚀 Apply Now
+            </button>
+            <button class="btn btn-secondary w-full mt-8" style="justify-content:center" onclick="saveJob()">
+              🔖 Save Job
+            </button>
+            <div class="separator"></div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="font-size:0.82rem;color:var(--text-muted);display:flex;gap:8px"><span>📍</span> <span id="apply-location"></span></div>
+              <div style="font-size:0.82rem;color:var(--text-muted);display:flex;gap:8px"><span>🕐</span> <span id="apply-type"></span></div>
+              <div style="font-size:0.82rem;color:var(--text-muted);display:flex;gap:8px"><span>💻</span> <span id="apply-mode"></span></div>
+              <div style="font-size:0.82rem;color:var(--text-muted);display:flex;gap:8px"><span>👥</span> <span id="apply-applicants"></span> applicants</div>
+              <div style="font-size:0.82rem;color:var(--text-muted);display:flex;gap:8px"><span>🕐</span> Posted <span id="apply-posted"></span></div>
+            </div>
+          </div>
+
+          <div class="company-info-card" id="company-info-card">
+            <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-secondary);margin-bottom:16px">About The Company</div>
+            <div id="company-meta"></div>
+          </div>
+
+          <div class="company-info-card" style="margin-top:16px">
+            <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-secondary);margin-bottom:16px">Similar Jobs</div>
+            <div id="similar-jobs"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Apply Modal -->
+  <div id="apply-modal" style="display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);align-items:center;justify-content:center">
+    <div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-xl);padding:36px;max-width:540px;width:90%;max-height:80vh;overflow-y:auto;animation:fadeInUp 0.3s ease">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+        <h3>Apply for Position</h3>
+        <button onclick="document.getElementById('apply-modal').style.display='none'" style="color:var(--text-muted);font-size:1.4rem;cursor:pointer;background:none;border:none">&times;</button>
+      </div>
+      <div class="form-group mb-16">
+        <label class="form-label">Full Name *</label>
+        <input type="text" class="form-input" placeholder="Your full name" id="applyName" />
+      </div>
+      <div class="form-group mb-16">
+        <label class="form-label">Email Address *</label>
+        <input type="email" class="form-input" placeholder="your.email@example.com" id="applyEmail" />
+      </div>
+      <div class="form-group mb-16">
+        <label class="form-label">Phone Number</label>
+        <input type="tel" class="form-input" placeholder="+1 (555) 000-0000" id="applyPhone" />
+      </div>
+      <div class="form-group mb-16">
+        <label class="form-label">Resume / CV *</label>
+        <div id="resumeDropZone" style="border:2px dashed var(--border);border-radius:var(--radius-md);padding:24px;text-align:center;cursor:pointer;transition:var(--transition)" onclick="document.getElementById('resumeFile').click()" ondragover="event.preventDefault();this.style.borderColor='var(--primary)'" ondragleave="this.style.borderColor='var(--border)'" ondrop="handleResumeDrop(event)">
+          <div style="font-size:2rem;margin-bottom:8px">📎</div>
+          <div style="font-size:0.875rem;color:var(--text-secondary)" id="resumeLabel">Click to upload or drag &amp; drop</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px">PDF, DOC, DOCX up to 10MB</div>
+        </div>
+        <input type="file" id="resumeFile" accept=".pdf,.doc,.docx" style="display:none" onchange="onResumeSelected(this)" />
+      </div>
+      <div class="form-group mb-16">
+        <label class="form-label">Cover Letter</label>
+        <textarea class="form-textarea" placeholder="Tell this company why you're the perfect fit..." id="applyCover"></textarea>
+      </div>
+      <div id="applyError" style="display:none;font-size:0.83rem;color:#ef4444;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:var(--radius-md);padding:10px 12px;margin-bottom:14px"></div>
+      <div style="display:flex;gap:12px">
+        <button class="btn btn-secondary" style="flex:1" onclick="document.getElementById('apply-modal').style.display='none'">Cancel</button>
+        <button class="btn btn-primary" style="flex:2;justify-content:center" onclick="submitApplication()">Submit Application →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="components.js?v=2"></script>
+  <script>
+    document.getElementById('navbar-placeholder').innerHTML = renderNavbar('Find Jobs');
+    document.getElementById('footer-placeholder').innerHTML = renderFooter();
+
+    const params = new URLSearchParams(window.location.search);
+    const jobId = parseInt(params.get('id')) || 1;
+    const job = JOBS_DATA.find(j => j.id === jobId) || JOBS_DATA[0];
+
+    document.getElementById('job-title-header').innerHTML = `
+      <h1 style="font-size:2rem">${job.title}</h1>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap">
+        <span style="font-size:0.9rem;color:var(--text-muted)">${job.company}</span>
+        <span class="badge badge-primary">${job.category}</span>
+        <span class="badge badge-success">${job.mode}</span>
+        ${job.featured ? '<span class="badge badge-accent">⭐ Featured</span>' : ''}
+      </div>
+    `;
+
+    document.getElementById('job-header').innerHTML = `
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+        <div class="company-logo" style="background:${job.logoLight};color:${job.logoColor};border-color:${job.logoColor}30;width:64px;height:64px;font-size:1.8rem;flex-shrink:0">${job.logo}</div>
+        <div>
+          <h2 style="font-size:1.3rem;color:var(--text-primary)">${job.title}</h2>
+          <p style="color:var(--text-muted);font-size:0.9rem">${job.company} · ${job.location}</p>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('job-desc').textContent = job.desc;
+    document.getElementById('job-reqs').innerHTML = job.requirements.map(r => `<div class="req-item">${r}</div>`).join('');
+    document.getElementById('job-benefits').innerHTML = job.benefits.map(b => `<div class="benefit-item">${b}</div>`).join('');
+    document.getElementById('job-tags').innerHTML = job.tags.map(t => `<span class="badge badge-primary">${t}</span>`).join('');
+
+    document.getElementById('apply-salary').textContent = job.salary;
+    document.getElementById('apply-location').textContent = job.location;
+    document.getElementById('apply-type').textContent = job.type;
+    document.getElementById('apply-mode').textContent = job.mode;
+    document.getElementById('apply-applicants').textContent = job.applicants;
+    document.getElementById('apply-posted').textContent = job.posted;
+
+    document.getElementById('company-meta').innerHTML = `
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <div class="company-logo" style="background:${job.logoLight};color:${job.logoColor};border-color:${job.logoColor}30">${job.logo}</div>
+        <div>
+          <div style="font-weight:600;color:var(--text-primary)">${job.company}</div>
+          <div style="font-size:0.8rem;color:var(--text-muted)">${job.industry}</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:0.82rem;color:var(--text-muted)">
+        <div>👥 ${job.companySize} employees</div>
+        <div>🌍 ${job.location}</div>
+        <div>📅 Founded ${job.founded}</div>
+        <div>🏭 ${job.industry}</div>
+      </div>
+      <a href="companies.html" class="btn btn-secondary btn-sm w-full mt-16" style="justify-content:center">View Company Profile →</a>
+    `;
+
+    const similar = JOBS_DATA.filter(j => j.id !== job.id && j.category === job.category).slice(0, 3);
+    document.getElementById('similar-jobs').innerHTML = similar.map(j => `
+      <div class="similar-job" onclick="window.location='job-detail.html?id=${j.id}'" style="cursor:pointer">
+        <div style="font-weight:600;font-size:0.875rem;color:var(--text-primary)">${j.title}</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px">${j.company} · ${j.mode}</div>
+        <div style="font-size:0.78rem;color:var(--primary-light);margin-top:2px">${j.salary}</div>
+      </div>
+    `).join('');
+
+    function applyJob() {
+      // Require login
+      const session = JSON.parse(localStorage.getItem('js_session') || 'null');
+      if (!session) {
+        showToast('Please sign in to apply for jobs', 'info');
+        setTimeout(() => window.location.href = 'login.html', 1200);
+        return;
+      }
+      // Pre-fill from session
+      document.getElementById('applyName').value  = session.name  || '';
+      document.getElementById('applyEmail').value = session.email || '';
+      // Reset resume
+      document.getElementById('resumeFile').value = '';
+      document.getElementById('resumeLabel').textContent = 'Click to upload or drag & drop';
+      document.getElementById('resumeDropZone').style.borderColor = 'var(--border)';
+      document.getElementById('applyError').style.display = 'none';
+      document.getElementById('apply-modal').style.display = 'flex';
+    }
+
+    function onResumeSelected(input) {
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        document.getElementById('resumeLabel').textContent = '✅ ' + file.name + ' (' + (file.size / 1024).toFixed(0) + ' KB)';
+        document.getElementById('resumeDropZone').style.borderColor = 'var(--success)';
+      }
+    }
+
+    function handleResumeDrop(event) {
+      event.preventDefault();
+      const dt = event.dataTransfer;
+      if (dt.files && dt.files[0]) {
+        document.getElementById('resumeFile').files = dt.files;
+        onResumeSelected(document.getElementById('resumeFile'));
+      }
+      document.getElementById('resumeDropZone').style.borderColor = 'var(--border)';
+    }
+
+    function saveJob() {
+      showToast('Job saved to your dashboard!');
+    }
+
+    function submitApplication() {
+      const name     = document.getElementById('applyName').value.trim();
+      const email    = document.getElementById('applyEmail').value.trim();
+      const resume   = document.getElementById('resumeFile').files[0];
+      const errorEl  = document.getElementById('applyError');
+
+      errorEl.style.display = 'none';
+
+      if (!name)   { errorEl.textContent = '⚠️ Please enter your full name.';          errorEl.style.display='block'; return; }
+      if (!email)  { errorEl.textContent = '⚠️ Please enter your email address.';      errorEl.style.display='block'; return; }
+      if (!resume) { errorEl.textContent = '⚠️ Please upload your resume before submitting.'; errorEl.style.display='block'; return; }
+
+      document.getElementById('apply-modal').style.display = 'none';
+      showToast('Application submitted successfully! 🎉');
+    }
+  </script>
+</body>
+</html>

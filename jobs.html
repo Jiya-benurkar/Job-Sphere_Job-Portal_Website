@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Find Jobs — JobSphere</title>
+  <meta name="description" content="Search thousands of jobs across engineering, design, data, and more. Filter by location, salary, and job type on JobSphere." />
+  <link rel="stylesheet" href="styles.css?v=2" />
+  <style>
+    .jobs-layout { display: grid; grid-template-columns: 280px 1fr; gap: 28px; align-items: start; }
+    .filters-panel {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 24px;
+      position: sticky; top: 92px;
+    }
+    .filter-group { margin-bottom: 24px; }
+    .filter-title {
+      font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.07em; color: var(--text-secondary); margin-bottom: 12px;
+    }
+    .filter-options { display: flex; flex-direction: column; gap: 8px; }
+    .filter-option {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.875rem; color: var(--text-secondary); cursor: pointer;
+      padding: 6px 8px; border-radius: var(--radius-sm); transition: var(--transition);
+    }
+    .filter-option:hover { background: rgba(255,255,255,0.04); color: var(--text-primary); }
+    .filter-option input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px; cursor: pointer; }
+    .filter-count { margin-left: auto; font-size: 0.75rem; color: var(--text-muted); }
+    .jobs-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+    .jobs-count { font-size: 0.875rem; color: var(--text-muted); }
+    .sort-select {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 8px 12px;
+      color: var(--text-secondary); font-size: 0.875rem; cursor: pointer;
+      appearance: none; padding-right: 28px;
+    }
+    .salary-slider { width: 100%; accent-color: var(--primary); margin-top: 8px; }
+    .active-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .active-filter {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(99,102,241,0.15); border: 1px solid rgba(99,102,241,0.3);
+      border-radius: var(--radius-full); padding: 4px 12px;
+      font-size: 0.78rem; color: var(--primary-light); font-weight: 500;
+      cursor: pointer;
+    }
+    .active-filter:hover { background: rgba(99,102,241,0.25); }
+    .no-results { text-align: center; padding: 60px 20px; }
+    .no-results-icon { font-size: 4rem; margin-bottom: 16px; }
+    @media (max-width: 800px) {
+      .jobs-layout { grid-template-columns: 1fr; }
+      .filters-panel { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <div id="navbar-placeholder"></div>
+
+  <div class="page-header">
+    <div class="container" style="position:relative;z-index:1">
+      <div class="section-label" style="margin-bottom:12px">Opportunities Await</div>
+      <h1>Browse <span class="text-gradient">Jobs</span></h1>
+      <p style="margin-top:12px;max-width:480px">Discover thousands of remote and on-site roles at companies you'll love</p>
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <div style="background:var(--bg-surface);border-bottom:1px solid var(--border);padding:20px 0">
+    <div class="container">
+      <div class="search-bar">
+        <span style="font-size:1.1rem">🔍</span>
+        <input type="text" id="searchInput" placeholder="Job title, skill, or company..." />
+        <div class="search-divider"></div>
+        <select id="locationMode">
+          <option value="">Anywhere</option>
+          <option value="Remote">Remote</option>
+          <option value="Hybrid">Hybrid</option>
+          <option value="On-site">On-site</option>
+        </select>
+        <button class="btn btn-primary" onclick="applyFilters()">Search</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="section-sm">
+    <div class="container">
+      <!-- Active Filters -->
+      <div class="active-filters" id="activeFilters"></div>
+
+      <div class="jobs-layout">
+        <!-- Sidebar Filters -->
+        <aside>
+          <div class="filters-panel">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+              <h4 style="font-size:0.95rem">Filters</h4>
+              <button style="font-size:0.78rem;color:var(--primary-light);cursor:pointer;background:none;border:none" onclick="clearFilters()">Clear all</button>
+            </div>
+
+            <div class="filter-group">
+              <div class="filter-title">Category</div>
+              <div class="filter-options">
+                <label class="filter-option"><input type="checkbox" value="Engineering" class="cat-filter" onchange="applyFilters()"> Engineering <span class="filter-count">18.2K</span></label>
+                <label class="filter-option"><input type="checkbox" value="Design" class="cat-filter" onchange="applyFilters()"> Design <span class="filter-count">5.1K</span></label>
+                <label class="filter-option"><input type="checkbox" value="Data" class="cat-filter" onchange="applyFilters()"> Data & Analytics <span class="filter-count">8.3K</span></label>
+                <label class="filter-option"><input type="checkbox" value="Security" class="cat-filter" onchange="applyFilters()"> Security <span class="filter-count">2.9K</span></label>
+              </div>
+            </div>
+
+            <div class="separator"></div>
+
+            <div class="filter-group">
+              <div class="filter-title">Job Type</div>
+              <div class="filter-options">
+                <label class="filter-option"><input type="checkbox" value="Full-time" class="type-filter" onchange="applyFilters()"> Full-time <span class="filter-count">32.4K</span></label>
+                <label class="filter-option"><input type="checkbox" value="Part-time" class="type-filter" onchange="applyFilters()"> Part-time <span class="filter-count">6.8K</span></label>
+                <label class="filter-option"><input type="checkbox" value="Contract" class="type-filter" onchange="applyFilters()"> Contract <span class="filter-count">8.2K</span></label>
+                <label class="filter-option"><input type="checkbox" value="Internship" class="type-filter" onchange="applyFilters()"> Internship <span class="filter-count">1.4K</span></label>
+              </div>
+            </div>
+
+            <div class="separator"></div>
+
+            <div class="filter-group">
+              <div class="filter-title">Work Mode</div>
+              <div class="filter-options">
+                <label class="filter-option"><input type="checkbox" value="Remote" class="mode-filter" onchange="applyFilters()"> Remote <span class="filter-count">21.1K</span></label>
+                <label class="filter-option"><input type="checkbox" value="Hybrid" class="mode-filter" onchange="applyFilters()"> Hybrid <span class="filter-count">14.3K</span></label>
+                <label class="filter-option"><input type="checkbox" value="On-site" class="mode-filter" onchange="applyFilters()"> On-site <span class="filter-count">13.0K</span></label>
+              </div>
+            </div>
+
+            <div class="separator"></div>
+
+            <div class="filter-group">
+              <div class="filter-title">Salary Range</div>
+              <div style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:8px">Up to: <span id="salaryLabel">$280K+</span></div>
+              <input type="range" class="salary-slider" id="salaryRange" min="50" max="350" value="350" step="10" oninput="updateSalaryLabel(this.value)">
+            </div>
+
+            <div class="separator"></div>
+
+            <div class="filter-group">
+              <div class="filter-title">Experience Level</div>
+              <div class="filter-options">
+                <label class="filter-option"><input type="checkbox"> Entry Level</label>
+                <label class="filter-option"><input type="checkbox"> Mid Level</label>
+                <label class="filter-option"><input type="checkbox"> Senior Level</label>
+                <label class="filter-option"><input type="checkbox"> Director</label>
+                <label class="filter-option"><input type="checkbox"> Executive</label>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Jobs List -->
+        <main>
+          <div class="jobs-header">
+            <div>
+              <span class="jobs-count" id="jobs-count">Showing 8 jobs</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <select class="sort-select" onchange="applyFilters()">
+                <option>Most Relevant</option>
+                <option>Newest First</option>
+                <option>Salary: High to Low</option>
+                <option>Most Applied</option>
+              </select>
+            </div>
+          </div>
+          <div id="jobs-list" style="display:flex;flex-direction:column;gap:16px"></div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="components.js?v=2"></script>
+  <script>
+    document.getElementById('navbar-placeholder').innerHTML = renderNavbar('Find Jobs');
+    document.getElementById('footer-placeholder').innerHTML = renderFooter();
+
+    // Read URL params
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('q')) document.getElementById('searchInput').value = urlParams.get('q');
+    if (urlParams.get('mode')) {
+      document.getElementById('locationMode').value = urlParams.get('mode');
+    }
+
+    function applyFilters() {
+      const query = document.getElementById('searchInput').value;
+      const mode = document.getElementById('locationMode').value;
+      const cats = [...document.querySelectorAll('.cat-filter:checked')].map(e => e.value);
+      const types = [...document.querySelectorAll('.type-filter:checked')].map(e => e.value);
+      const modes = [...document.querySelectorAll('.mode-filter:checked')].map(e => e.value);
+
+      let results = JOBS_DATA.filter(j => {
+        const q = query.toLowerCase();
+        const matchQ = !q || j.title.toLowerCase().includes(q) || j.company.toLowerCase().includes(q) || j.tags.some(t => t.toLowerCase().includes(q));
+        const matchCat = cats.length === 0 || cats.includes(j.category);
+        const matchType = types.length === 0 || types.includes(j.type);
+        const matchMode = (modes.length === 0 && !mode) || (mode && j.mode === mode) || modes.includes(j.mode);
+        return matchQ && matchCat && matchType && matchMode;
+      });
+
+      renderJobs(results);
+      renderActiveFilters(query, cats, types, modes.length > 0 ? modes : (mode ? [mode] : []));
+    }
+
+    function renderJobs(jobs) {
+      const el = document.getElementById('jobs-list');
+      document.getElementById('jobs-count').textContent = `Showing ${jobs.length} job${jobs.length !== 1 ? 's' : ''}`;
+      if (jobs.length === 0) {
+        el.innerHTML = `<div class="no-results">
+          <div class="no-results-icon">🔍</div>
+          <h3>No jobs found</h3>
+          <p style="margin-top:8px">Try adjusting your filters or search terms</p>
+          <button class="btn btn-primary mt-16" onclick="clearFilters()">Clear Filters</button>
+        </div>`;
+        return;
+      }
+      el.innerHTML = jobs.map(renderJobCard).join('');
+    }
+
+    function renderActiveFilters(query, cats, types, modes) {
+      const el = document.getElementById('activeFilters');
+      const filters = [];
+      if (query) filters.push({ label: `"${query}"`, key: 'query' });
+      cats.forEach(c => filters.push({ label: c, key: 'cat:' + c }));
+      types.forEach(t => filters.push({ label: t, key: 'type:' + t }));
+      modes.forEach(m => filters.push({ label: m, key: 'mode:' + m }));
+      el.innerHTML = filters.map(f => `<span class="active-filter" onclick="removeFilter('${f.key}')">× ${f.label}</span>`).join('');
+    }
+
+    function removeFilter(key) {
+      if (key === 'query') document.getElementById('searchInput').value = '';
+      else {
+        const [type, val] = key.split(':');
+        const sel = { cat: '.cat-filter', type: '.type-filter', mode: '.mode-filter' }[type];
+        const cb = [...document.querySelectorAll(sel)].find(e => e.value === val);
+        if (cb) cb.checked = false;
+        // Also clear location mode select
+        if (type === 'mode') { const lm = document.getElementById('locationMode'); if (lm.value === val) lm.value = ''; }
+      }
+      applyFilters();
+    }
+
+    function clearFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('locationMode').value = '';
+      document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+      applyFilters();
+    }
+
+    function updateSalaryLabel(val) {
+      document.getElementById('salaryLabel').textContent = val >= 350 ? '$280K+' : `$${val}K`;
+    }
+
+    document.getElementById('searchInput').addEventListener('keydown', e => { if (e.key === 'Enter') applyFilters(); });
+    applyFilters();
+  </script>
+</body>
+</html>

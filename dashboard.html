@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Dashboard — JobSphere</title>
+  <meta name="description" content="Manage your job applications, saved jobs, and profile on JobSphere." />
+  <link rel="stylesheet" href="styles.css?v=2" />
+  <style>
+    .dashboard-layout { display: grid; grid-template-columns: 260px 1fr; gap: 28px; align-items: start; }
+    .dash-sidebar {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); overflow: hidden;
+      position: sticky; top: 92px;
+    }
+    .dash-profile {
+      background: linear-gradient(135deg, rgba(99,102,241,0.2) 0%, rgba(6,182,212,0.1) 100%);
+      border-bottom: 1px solid var(--border); padding: 24px; text-align: center;
+    }
+    .dash-avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; font-weight: 800; margin: 0 auto 12px;
+      border: 3px solid rgba(255,255,255,0.1);
+    }
+    .dash-nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 20px; font-size: 0.875rem; font-weight: 500;
+      color: var(--text-secondary); cursor: pointer; transition: var(--transition);
+      border-left: 3px solid transparent;
+    }
+    .dash-nav-item:hover { background: rgba(255,255,255,0.04); color: var(--text-primary); }
+    .dash-nav-item.active { background: rgba(99,102,241,0.1); color: var(--primary-light); border-left-color: var(--primary); }
+    .dash-nav-icon { font-size: 1.1rem; width: 20px; text-align: center; }
+    .stat-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 20px 24px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .stat-icon {
+      width: 48px; height: 48px; border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .app-item {
+      display: flex; align-items: center; gap: 16px;
+      padding: 16px 0; border-bottom: 1px solid var(--border);
+    }
+    .app-item:last-child { border-bottom: 0; }
+    .app-status {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px; border-radius: var(--radius-full);
+      font-size: 0.75rem; font-weight: 600;
+    }
+    .status-review { background: rgba(245,158,11,0.15); color: #fbbf24; }
+    .status-interview { background: rgba(99,102,241,0.15); color: var(--primary-light); }
+    .status-applied { background: rgba(6,182,212,0.15); color: #22d3ee; }
+    .status-offer { background: rgba(16,185,129,0.15); color: #34d399; }
+    .status-rejected { background: rgba(239,68,68,0.1); color: #f87171; }
+    .saved-job { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .saved-job:last-child { border-bottom: 0; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    @media (max-width: 800px) {
+      .dashboard-layout { grid-template-columns: 1fr; }
+      .dash-sidebar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <div id="navbar-placeholder"></div>
+
+  <div class="page-header">
+    <div class="container" style="position:relative;z-index:1">
+      <div class="section-label" style="margin-bottom:12px">Your Space</div>
+      <h1><span class="text-gradient">Dashboard</span></h1>
+      <p style="margin-top:12px">Track applications, manage saved jobs, and update your profile</p>
+    </div>
+  </div>
+
+  <section class="section-sm">
+    <div class="container">
+      <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside>
+          <div class="dash-sidebar">
+            <div class="dash-profile">
+              <div class="dash-avatar" id="dashAvatar">?</div>
+              <div style="font-weight:700;color:var(--text-primary)" id="dashName">Guest User</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);margin-top:2px" id="dashRole">Job Seeker</div>
+              <div style="margin-top:12px">
+                <div class="progress-bar"><div class="progress-fill" style="width:72%"></div></div>
+                <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px">Profile 72% complete</div>
+              </div>
+            </div>
+            <nav>
+              <div class="dash-nav-item active" onclick="showPanel('overview')">
+                <span class="dash-nav-icon">📊</span> Overview
+              </div>
+              <div class="dash-nav-item" onclick="showPanel('applications')">
+                <span class="dash-nav-icon">📋</span> Applications
+                <span class="badge badge-primary" style="margin-left:auto;font-size:0.7rem">12</span>
+              </div>
+              <div class="dash-nav-item" onclick="showPanel('saved')">
+                <span class="dash-nav-icon">🔖</span> Saved Jobs
+                <span class="badge badge-neutral" style="margin-left:auto;font-size:0.7rem">8</span>
+              </div>
+              <div class="dash-nav-item" onclick="showPanel('messages')">
+                <span class="dash-nav-icon">💬</span> Messages
+                <span class="badge badge-accent" style="margin-left:auto;font-size:0.7rem">3</span>
+              </div>
+              <div class="dash-nav-item" onclick="showPanel('profile')">
+                <span class="dash-nav-icon">👤</span> Edit Profile
+              </div>
+              <div class="dash-nav-item" onclick="showPanel('settings')">
+                <span class="dash-nav-icon">⚙️</span> Settings
+              </div>
+              <div class="separator" style="margin:8px 0"></div>
+              <div class="dash-nav-item" onclick="signOut()">
+                <span class="dash-nav-icon">🚪</span> Sign Out
+              </div>
+            </nav>
+          </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main>
+          <!-- Overview Panel -->
+          <div class="panel active" id="panel-overview">
+            <div class="grid grid-4" style="margin-bottom:24px">
+              <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(99,102,241,0.15)">📋</div>
+                <div>
+                  <div style="font-size:1.5rem;font-weight:700;color:var(--text-primary)">12</div>
+                  <div style="font-size:0.8rem;color:var(--text-muted)">Applications</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(6,182,212,0.15)">🎯</div>
+                <div>
+                  <div style="font-size:1.5rem;font-weight:700;color:var(--text-primary)">3</div>
+                  <div style="font-size:0.8rem;color:var(--text-muted)">Interviews</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(245,158,11,0.15)">🔖</div>
+                <div>
+                  <div style="font-size:1.5rem;font-weight:700;color:var(--text-primary)">8</div>
+                  <div style="font-size:0.8rem;color:var(--text-muted)">Saved Jobs</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(16,185,129,0.15)">👁</div>
+                <div>
+                  <div style="font-size:1.5rem;font-weight:700;color:var(--text-primary)">142</div>
+                  <div style="font-size:0.8rem;color:var(--text-muted)">Profile Views</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Applications -->
+            <div class="card mb-24">
+              <div class="flex-between mb-16">
+                <h3 style="font-size:1rem">Recent Applications</h3>
+                <button class="btn btn-secondary btn-sm" onclick="showPanel('applications')">View All</button>
+              </div>
+              <div id="recentApps"></div>
+            </div>
+
+            <!-- Job Recommendations -->
+            <div class="card mb-24">
+              <div class="flex-between mb-16">
+                <h3 style="font-size:1rem">Recommended For You</h3>
+                <a href="jobs.html" class="btn btn-secondary btn-sm">Browse All</a>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:12px" id="recommended-jobs"></div>
+            </div>
+
+            <!-- Profile Completion Tips -->
+            <div class="card" style="background:linear-gradient(135deg,rgba(99,102,241,0.1) 0%,rgba(6,182,212,0.05) 100%);border-color:rgba(99,102,241,0.25)">
+              <h3 style="font-size:1rem;margin-bottom:16px">💡 Complete Your Profile</h3>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div class="flex-between"><span style="font-size:0.875rem;color:var(--text-secondary)">✅ Basic information</span><span style="font-size:0.78rem;color:var(--success)">Done</span></div>
+                <div class="flex-between"><span style="font-size:0.875rem;color:var(--text-secondary)">✅ Work experience</span><span style="font-size:0.78rem;color:var(--success)">Done</span></div>
+                <div class="flex-between"><span style="font-size:0.875rem;color:var(--text-secondary)">⬜ Upload resume</span><span class="badge badge-accent" style="font-size:0.7rem;cursor:pointer" onclick="showToast('Resume upload demo')">+10%</span></div>
+                <div class="flex-between"><span style="font-size:0.875rem;color:var(--text-secondary)">⬜ Add portfolio link</span><span class="badge badge-accent" style="font-size:0.7rem;cursor:pointer" onclick="showPanel('profile')">+8%</span></div>
+                <div class="flex-between"><span style="font-size:0.875rem;color:var(--text-secondary)">⬜ Skills assessment</span><span class="badge badge-accent" style="font-size:0.7rem;cursor:pointer" onclick="showToast('Assessment coming soon!')">+10%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Applications Panel -->
+          <div class="panel" id="panel-applications">
+            <div class="flex-between mb-20">
+              <h2 style="font-size:1.2rem">My Applications</h2>
+              <div style="display:flex;gap:8px">
+                <select class="form-select" style="width:140px">
+                  <option>All Status</option>
+                  <option>Applied</option>
+                  <option>Under Review</option>
+                  <option>Interview</option>
+                  <option>Offer</option>
+                </select>
+              </div>
+            </div>
+            <div class="card">
+              <div id="allApps"></div>
+            </div>
+          </div>
+
+          <!-- Saved Jobs Panel -->
+          <div class="panel" id="panel-saved">
+            <div class="flex-between mb-20">
+              <h2 style="font-size:1.2rem">Saved Jobs</h2>
+              <a href="jobs.html" class="btn btn-primary btn-sm">Find More →</a>
+            </div>
+            <div class="card" id="saved-jobs-list"></div>
+          </div>
+
+          <!-- Messages Panel -->
+          <div class="panel" id="panel-messages">
+            <h2 style="font-size:1.2rem;margin-bottom:20px">Messages</h2>
+            <div class="card">
+              <div style="display:flex;flex-direction:column;gap:0">
+                <div style="padding:16px;border-bottom:1px solid var(--border);cursor:pointer;transition:var(--transition);border-radius:var(--radius-md)" onmouseover="this.style.background='var(--bg-elevated)'" onmouseout="this.style.background='none'">
+                  <div class="flex gap-12" style="align-items:flex-start">
+                    <div class="avatar" style="background:rgba(99,91,255,0.2);color:#818cf8">S</div>
+                    <div style="flex:1">
+                      <div class="flex-between"><div style="font-weight:600;font-size:0.875rem">Sarah from Stripe</div><div style="font-size:0.75rem;color:var(--text-muted)">2h ago</div></div>
+                      <p style="font-size:0.82rem;margin-top:2px">Hi Alex, we reviewed your application and would love to schedule a call...</p>
+                      <span class="badge badge-primary" style="font-size:0.7rem;margin-top:6px">New</span>
+                    </div>
+                  </div>
+                </div>
+                <div style="padding:16px;border-bottom:1px solid var(--border);cursor:pointer;border-radius:var(--radius-md)" onmouseover="this.style.background='var(--bg-elevated)'" onmouseout="this.style.background='none'">
+                  <div class="flex gap-12" style="align-items:flex-start">
+                    <div class="avatar" style="background:rgba(242,78,30,0.2);color:#F24E1E">F</div>
+                    <div style="flex:1">
+                      <div class="flex-between"><div style="font-weight:600;font-size:0.875rem">Figma Recruiting</div><div style="font-size:0.75rem;color:var(--text-muted)">1d ago</div></div>
+                      <p style="font-size:0.82rem;margin-top:2px">Thank you for applying to the Product Designer role. We'd like to move forward...</p>
+                      <span class="badge badge-primary" style="font-size:0.7rem;margin-top:6px">New</span>
+                    </div>
+                  </div>
+                </div>
+                <div style="padding:16px;cursor:pointer;border-radius:var(--radius-md)" onmouseover="this.style.background='var(--bg-elevated)'" onmouseout="this.style.background='none'">
+                  <div class="flex gap-12" style="align-items:flex-start">
+                    <div class="avatar" style="background:rgba(16,185,129,0.2);color:#10b981">O</div>
+                    <div style="flex:1">
+                      <div class="flex-between"><div style="font-weight:600;font-size:0.875rem">OpenAI HR Team</div><div style="font-size:0.75rem;color:var(--text-muted)">3d ago</div></div>
+                      <p style="font-size:0.82rem;margin-top:2px;color:var(--text-muted)">We've received your application for the ML Engineer position and will be in touch...</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="separator"></div>
+              <div style="display:flex;gap:12px;margin-top:4px">
+                <input type="text" class="form-input" placeholder="Type a message..." style="flex:1" />
+                <button class="btn btn-primary" onclick="showToast('Message sent!')">Send</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile Panel -->
+          <div class="panel" id="panel-profile">
+            <h2 style="font-size:1.2rem;margin-bottom:20px">Edit Profile</h2>
+            <div class="card mb-20">
+              <h3 style="font-size:0.95rem;margin-bottom:20px">Basic Information</h3>
+              <div class="grid grid-2" style="gap:16px;margin-bottom:16px">
+                <div class="form-group">
+                  <label class="form-label">First Name</label>
+                  <input type="text" class="form-input" value="Alex" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Last Name</label>
+                  <input type="text" class="form-input" value="Johnson" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Professional Title</label>
+                  <input type="text" class="form-input" value="Senior Frontend Engineer" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Location</label>
+                  <input type="text" class="form-input" value="San Francisco, CA" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Email</label>
+                  <input type="email" class="form-input" value="alex@example.com" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Phone</label>
+                  <input type="tel" class="form-input" value="+1 (555) 123-4567" />
+                </div>
+              </div>
+              <div class="form-group mb-16">
+                <label class="form-label">Bio</label>
+                <textarea class="form-textarea">5+ years of frontend development experience specializing in React, TypeScript, and design systems. Passionate about building accessible, performant web applications that users love.</textarea>
+              </div>
+              <button class="btn btn-primary" onclick="showToast('Profile saved!')">Save Changes</button>
+            </div>
+            <div class="card mb-20">
+              <h3 style="font-size:0.95rem;margin-bottom:20px">Skills</h3>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">
+                <span class="badge badge-primary">React <span style="cursor:pointer;margin-left:4px;opacity:0.7" onclick="showToast('Skill removed')">×</span></span>
+                <span class="badge badge-primary">TypeScript <span style="cursor:pointer;margin-left:4px;opacity:0.7" onclick="showToast('Skill removed')">×</span></span>
+                <span class="badge badge-primary">GraphQL <span style="cursor:pointer;margin-left:4px;opacity:0.7" onclick="showToast('Skill removed')">×</span></span>
+                <span class="badge badge-primary">Next.js <span style="cursor:pointer;margin-left:4px;opacity:0.7" onclick="showToast('Skill removed')">×</span></span>
+                <span class="badge badge-primary">CSS/SCSS <span style="cursor:pointer;margin-left:4px;opacity:0.7" onclick="showToast('Skill removed')">×</span></span>
+              </div>
+              <div style="display:flex;gap:8px">
+                <input type="text" class="form-input" placeholder="Add a skill..." id="skillInput" style="flex:1" />
+                <button class="btn btn-secondary" onclick="showToast('Skill added!')">+ Add</button>
+              </div>
+            </div>
+            <div class="card">
+              <h3 style="font-size:0.95rem;margin-bottom:16px">Resume / CV</h3>
+              <div style="border:2px dashed var(--border);border-radius:var(--radius-md);padding:32px;text-align:center;cursor:pointer" onclick="showToast('File upload demo')">
+                <div style="font-size:2.5rem;margin-bottom:12px">📄</div>
+                <div style="font-weight:600;color:var(--text-primary);margin-bottom:4px">Upload your resume</div>
+                <p style="font-size:0.85rem">PDF, DOC, DOCX up to 10MB</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settings Panel -->
+          <div class="panel" id="panel-settings">
+            <h2 style="font-size:1.2rem;margin-bottom:20px">Settings</h2>
+            <div class="card mb-20">
+              <h3 style="font-size:0.95rem;margin-bottom:20px">Job Preferences</h3>
+              <div class="grid grid-2" style="gap:16px">
+                <div class="form-group">
+                  <label class="form-label">Preferred Role</label>
+                  <input type="text" class="form-input" value="Frontend Engineer" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Expected Salary</label>
+                  <input type="text" class="form-input" value="$140K – $180K" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Work Mode</label>
+                  <select class="form-select">
+                    <option>Remote</option>
+                    <option>Hybrid</option>
+                    <option>On-site</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Availability</label>
+                  <select class="form-select">
+                    <option>Immediately</option>
+                    <option>2 weeks notice</option>
+                    <option>1 month notice</option>
+                    <option>Not actively looking</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn btn-primary mt-16" onclick="showToast('Preferences saved!')">Save Preferences</button>
+            </div>
+            <div class="card mb-20">
+              <h3 style="font-size:0.95rem;margin-bottom:20px">Email Notifications</h3>
+              <div style="display:flex;flex-direction:column;gap:14px">
+                <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer">
+                  <div><div style="font-size:0.875rem;font-weight:500;color:var(--text-primary)">Job Recommendations</div><div style="font-size:0.78rem;color:var(--text-muted)">Daily digest of recommended jobs</div></div>
+                  <input type="checkbox" checked style="accent-color:var(--primary);width:16px;height:16px;cursor:pointer">
+                </label>
+                <div class="separator"></div>
+                <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer">
+                  <div><div style="font-size:0.875rem;font-weight:500;color:var(--text-primary)">Application Updates</div><div style="font-size:0.78rem;color:var(--text-muted)">Status changes on your applications</div></div>
+                  <input type="checkbox" checked style="accent-color:var(--primary);width:16px;height:16px;cursor:pointer">
+                </label>
+                <div class="separator"></div>
+                <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer">
+                  <div><div style="font-size:0.875rem;font-weight:500;color:var(--text-primary)">Messages</div><div style="font-size:0.78rem;color:var(--text-muted)">New messages from recruiters</div></div>
+                  <input type="checkbox" checked style="accent-color:var(--primary);width:16px;height:16px;cursor:pointer">
+                </label>
+                <div class="separator"></div>
+                <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer">
+                  <div><div style="font-size:0.875rem;font-weight:500;color:var(--text-primary)">Marketing Emails</div><div style="font-size:0.78rem;color:var(--text-muted)">Tips, blog posts and career advice</div></div>
+                  <input type="checkbox" style="accent-color:var(--primary);width:16px;height:16px;cursor:pointer">
+                </label>
+              </div>
+              <button class="btn btn-primary mt-20" onclick="showToast('Notification preferences saved!')">Save Settings</button>
+            </div>
+            <div class="card" style="border-color:rgba(239,68,68,0.3)">
+              <h3 style="font-size:0.95rem;margin-bottom:8px;color:#f87171">Danger Zone</h3>
+              <p style="font-size:0.85rem;margin-bottom:16px">Permanently delete your account and all associated data.</p>
+              <button class="btn btn-sm" style="background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.3)" onclick="showToast('Please contact support to delete your account', 'info')">Delete Account</button>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="components.js?v=2"></script>
+  <script>
+    document.getElementById('navbar-placeholder').innerHTML = renderNavbar('Dashboard');
+    document.getElementById('footer-placeholder').innerHTML = renderFooter();
+
+    /* ── Load user session ── */
+    (function loadSession() {
+      const session = JSON.parse(localStorage.getItem('js_session') || 'null');
+      if (!session) {
+        // Not logged in — redirect to login
+        window.location.href = 'login.html';
+        return;
+      }
+      const name = session.name || 'Guest User';
+      const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+      document.getElementById('dashAvatar').textContent = initials;
+      document.getElementById('dashName').textContent = name;
+      document.getElementById('dashRole').textContent = session.role || 'Job Seeker';
+    })();
+
+    function signOut() {
+      localStorage.removeItem('js_session');
+      window.location.href = 'login.html';
+    }
+
+    const APPLICATIONS = [
+      { company: 'Stripe', logo: 'S', logoColor: '#635BFF', logoLight: 'rgba(99,91,255,0.2)', title: 'Senior Frontend Engineer', date: 'Apr 18', status: 'interview' },
+      { company: 'Figma', logo: 'F', logoColor: '#F24E1E', logoLight: 'rgba(242,78,30,0.2)', title: 'Product Designer', date: 'Apr 15', status: 'review' },
+      { company: 'OpenAI', logo: 'O', logoColor: '#10b981', logoLight: 'rgba(16,185,129,0.2)', title: 'ML Engineer', date: 'Apr 12', status: 'applied' },
+      { company: 'Cloudflare', logo: 'C', logoColor: '#F6821F', logoLight: 'rgba(246,130,31,0.2)', title: 'Backend Engineer', date: 'Apr 10', status: 'rejected' },
+      { company: 'Spotify', logo: 'S', logoColor: '#1DB954', logoLight: 'rgba(29,185,84,0.2)', title: 'iOS Engineer', date: 'Apr 8', status: 'offer' },
+      { company: 'Airbnb', logo: 'A', logoColor: '#FF5A5F', logoLight: 'rgba(255,90,95,0.2)', title: 'Data Scientist', date: 'Apr 5', status: 'review' },
+    ];
+
+    const STATUS_LABELS = {
+      review: ['Under Review', 'status-review'],
+      interview: ['Interview', 'status-interview'],
+      applied: ['Applied', 'status-applied'],
+      offer: ['Offer!', 'status-offer'],
+      rejected: ['Not Selected', 'status-rejected'],
+    };
+
+    function renderAppItem(app) {
+      const [label, cls] = STATUS_LABELS[app.status];
+      return `
+        <div class="app-item">
+          <div class="company-logo" style="background:${app.logoLight};color:${app.logoColor};flex-shrink:0">${app.logo}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:600;font-size:0.875rem;color:var(--text-primary)">${app.title}</div>
+            <div style="font-size:0.78rem;color:var(--text-muted)">${app.company} · Applied ${app.date}</div>
+          </div>
+          <span class="app-status ${cls}">${label}</span>
+        </div>
+      `;
+    }
+
+    document.getElementById('recentApps').innerHTML = APPLICATIONS.slice(0,4).map(renderAppItem).join('');
+    document.getElementById('allApps').innerHTML = APPLICATIONS.map(renderAppItem).join('');
+
+    // Recommended jobs
+    document.getElementById('recommended-jobs').innerHTML = JOBS_DATA.slice(0,3).map(j => `
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)">
+        <div class="company-logo" style="background:${j.logoLight};color:${j.logoColor};border-color:${j.logoColor}30;flex-shrink:0">${j.logo}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:0.875rem;color:var(--text-primary)">${j.title}</div>
+          <div style="font-size:0.78rem;color:var(--text-muted)">${j.company} · ${j.mode} · ${j.salary}</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="window.location='job-detail.html?id=${j.id}'">Apply</button>
+      </div>
+    `).join('');
+
+    // Saved jobs
+    document.getElementById('saved-jobs-list').innerHTML = JOBS_DATA.slice(0,4).map(j => `
+      <div class="saved-job">
+        <div class="company-logo" style="background:${j.logoLight};color:${j.logoColor};border-color:${j.logoColor}30;flex-shrink:0">${j.logo}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:0.875rem;color:var(--text-primary)">${j.title}</div>
+          <div style="font-size:0.78rem;color:var(--text-muted)">${j.company} · ${j.location} · ${j.salary}</div>
+          <div style="margin-top:6px;display:flex;gap:6px">
+            ${j.tags.map(t => `<span class="tag" style="font-size:0.72rem">${t}</span>`).join('')}
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
+          <button class="btn btn-primary btn-sm" onclick="window.location='job-detail.html?id=${j.id}'">Apply</button>
+          <button class="btn btn-secondary btn-sm" onclick="this.closest('.saved-job').remove();showToast('Job removed from saved list', 'info')">Remove</button>
+        </div>
+      </div>
+    `).join('');
+
+    function showPanel(name) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-' + name).classList.add('active');
+      document.querySelectorAll('.dash-nav-item').forEach(n => n.classList.remove('active'));
+      event.currentTarget && event.currentTarget.classList.add('active');
+    }
+  </script>
+</body>
+</html>
